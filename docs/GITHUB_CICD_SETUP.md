@@ -75,4 +75,3 @@ The `Jenkinsfile` implements checkout, lint/type-check/test, npm audit, Trivy fi
 6. In GitHub, open **Settings -> Webhooks -> Add webhook**. Use `https://YOUR_JENKINS_HOST/github-webhook/`, choose JSON format, and select push events.
 7. Push a small commit to `main`. Capture the Jenkins stage view showing the completed pipeline.
 
-Never commit GitHub tokens, kubeconfig files, or Sonar tokens. Keep them only in GitHub or Jenkins credentials.
