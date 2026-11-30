@@ -1,0 +1,10 @@
+services:
+  task-manager:
+    build: .
+    ports: ["3000:3000"]
+    environment: { APP_VERSION: local-compose, LOG_LEVEL: info, DB_PATH: /data/task-manager.db, AUTH_SECRET: local-development-secret-change-me }
+    volumes: [task-data:/data]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+volumes: { task-data: {} }

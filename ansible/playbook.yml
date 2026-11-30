@@ -1,0 +1,22 @@
+---
+- name: Configure a DevSecOps control host
+  hosts: control
+  become: true
+  vars: { required_packages: [docker.io, kubectl, helm, minikube] }
+  tasks:
+    - name: Install Docker and Kubernetes tooling on Debian hosts
+      ansible.builtin.apt:
+        name: "{{ required_packages }}"
+        state: present
+        update_cache: true
+      when: ansible_facts.os_family == 'Debian'
+    - name: Enable Docker
+      ansible.builtin.service: { name: docker, state: started, enabled: true }
+      when: ansible_facts.os_family == 'Debian'
+    - name: Create application namespace
+      kubernetes.core.k8s: { api_version: v1, kind: Namespace, name: task-manager, state: present }
+    - name: Apply baseline configuration resources
+      kubernetes.core.k8s: { state: present, src: "{{ item }}" }
+      loop: [../kubernetes/configmap.yaml, ../kubernetes/storage.yaml, ../security/rbac.yaml]
+    - name: Deploy Helm release
+      kubernetes.core.helm: { name: task-manager, chart_ref: ../helm/task-manager, release_namespace: task-manager, create_namespace: true, values: { image: { repository: task-manager, tag: local, pullPolicy: Never } } }

@@ -1,0 +1,9 @@
+image: { repository: ghcr.io/REPLACE_ME/task-manager, tag: "local", pullPolicy: IfNotPresent }
+replicaCount: 2
+canary: { enabled: true, replicaCount: 1, imageTag: "" }
+service: { port: 80 }
+resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 256Mi } }
+ingress: { enabled: false, className: nginx, host: task-manager.local }
+persistence: { size: 1Gi, storageClass: "" }
+secret: { authSecret: CHANGE_ME_BEFORE_DEPLOYMENT }
+serviceMonitor: { enabled: false }

@@ -1,0 +1,18 @@
+{{- if .Values.canary.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: task-manager-canary }
+spec:
+  replicas: {{ .Values.canary.replicaCount }}
+  selector: { matchLabels: { app: task-manager, track: canary } }
+  template:
+    metadata: { labels: { app: task-manager, track: canary } }
+    spec:
+      securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+      containers:
+      - name: api
+        image: "{{ .Values.image.repository }}:{{ default .Values.image.tag .Values.canary.imageTag }}"
+        ports: [{ containerPort: 3000 }]
+        securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+        readinessProbe: { httpGet: { path: /health, port: 3000 }, initialDelaySeconds: 5 }
+{{- end }}

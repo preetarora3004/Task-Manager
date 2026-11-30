@@ -1,0 +1,4 @@
+severity: HIGH,CRITICAL
+ignore-unfixed: true
+exit-code: 1
+scanners: [vuln,secret,config]
