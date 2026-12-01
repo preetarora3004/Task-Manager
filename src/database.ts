@@ -3,7 +3,9 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const dbPath = process.env.DB_PATH || ':memory:';
+
 if (dbPath !== ':memory:') mkdirSync(dirname(dbPath), { recursive: true });
+
 export const db = new DatabaseSync(dbPath);
 db.exec(`PRAGMA journal_mode = WAL;
 CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, created_at TEXT NOT NULL) STRICT;

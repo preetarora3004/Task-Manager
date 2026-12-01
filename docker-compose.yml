@@ -1,10 +1,44 @@
 services:
   task-manager:
     build: .
-    ports: ["3000:3000"]
-    environment: { APP_VERSION: local-compose, LOG_LEVEL: info, DB_PATH: /data/task-manager.db, AUTH_SECRET: local-development-secret-change-me }
-    volumes: [task-data:/data]
+    ports:
+      - "3000:3000"
+    environment:
+      APP_VERSION: local-compose
+      LOG_LEVEL: info
+      DB_PATH: /data/task-manager.db
+      AUTH_SECRET: local-development-secret-change-me
+    volumes:
+      - task-data:/data
     read_only: true
-    tmpfs: [/tmp]
-    security_opt: [no-new-privileges:true]
-volumes: { task-data: {} }
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  task-data:
+  prometheus-data:
+  grafana-data:
